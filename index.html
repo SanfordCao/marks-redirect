@@ -190,6 +190,7 @@ font-size:14.5px;font-weight:600;text-align:center;opacity:0;pointer-events:none
 <button class="cat-tab" id="tabAi" type="button" role="tab" aria-selected="true">AI 新闻</button>
 <button class="cat-tab" id="tabGithub" type="button" role="tab" aria-selected="false">GitHub 项目</button>
 </div>
+<div class="cat-tabs" id="groupTabs" role="tablist" aria-label="分组" hidden></div>
 </header>
 
 <div id="panel"></div>
@@ -360,6 +361,7 @@ if(m = id.match(/^gh-week-(\d+)$/)) return "本周" + m[1];
 if(m = id.match(/^gh-month-(\d+)$/)) return "本月" + m[1];
 if(m = id.match(/^jb-new-(\d+)$/)) return "新" + m[1];
 if(m = id.match(/^jb-grow-(\d+)$/)) return "涨" + m[1];
+if(m = id.match(/^jb-hist-(\d+)$/)) return "史" + m[1];
 if(m = id.match(/^jb-(\d+)$/)) return "破甲" + m[1];
 return id;
 }
@@ -381,7 +383,7 @@ var cat = jbCount > 0 ? "jailbreak"
 if(!cat) return null;
 data.cat = cat;
 if(typeof data.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) data.date = DATE;
-var groupNames = {"今日要点":"📌 今日要点","值得一试":"🛠️ 值得一试","新项目":"🆕 新项目","增长较快":"📈 增长较快"};
+var groupNames = {"今日要点":"📌 今日要点","值得一试":"🛠️ 值得一试","新项目":"🆕 新项目","增长较快":"📈 增长较快","新增项目":"🆕 新增项目","历史项目":"📚 历史项目"};
 var groupHints = {"今日热门":"按今日涨星排序","本周热门":"按本周涨星排序","本月热门":"按本月涨星排序"};
 var order = [], byName = {}, seen = {};
 data.items.forEach(function(raw){
@@ -517,6 +519,9 @@ sec.appendChild(box);
 panel.appendChild(sec);
 }
 
+/* 破甲类别的分组（新增/历史）用 tab 页切换，与 GitHub 榜单的分组体验一致；
+   从动态邮件点进来时默认停在第一个分组（新增）。 */
+var CURRENT_GROUP = null;
 function renderCategory(cat){
 /* 切换类别前留住已写的逐条批注 */
 ALL.forEach(function(it){ if(it._note) it._noteText = it._note.value; });
@@ -528,9 +533,28 @@ document.getElementById("tabAi").setAttribute("aria-selected", cat === "ai" ? "t
 document.getElementById("tabGithub").setAttribute("aria-selected", cat === "github" ? "true" : "false");
 var panel = document.getElementById("panel");
 panel.innerHTML = "";
-GROUPS.filter(function(g){return g.tab === cat;}).forEach(function(g){
+var groups = GROUPS.filter(function(g){return g.tab === cat;});
+var tabsBox = document.getElementById("groupTabs");
+if(cat === "jailbreak" && groups.length > 1){
+if(!CURRENT_GROUP || !groups.some(function(g){return g.name === CURRENT_GROUP;})) CURRENT_GROUP = groups[0].name;
+tabsBox.hidden = false;
+tabsBox.innerHTML = "";
+groups.forEach(function(g){
+var b = el("button","cat-tab",g.name.replace(/^[^\u4e00-\u9fffA-Za-z0-9]+/,""));
+b.type = "button"; b.setAttribute("role","tab");
+b.setAttribute("aria-selected", g.name === CURRENT_GROUP ? "true" : "false");
+b.addEventListener("click",function(){ CURRENT_GROUP = g.name; renderCategory(cat); });
+tabsBox.appendChild(b);
+});
+groups.filter(function(g){return g.name === CURRENT_GROUP;}).forEach(function(g){
 renderGroup(g, panel);
 });
+}else{
+tabsBox.hidden = true;
+groups.forEach(function(g){
+renderGroup(g, panel);
+});
+}
 sync();
 }
 if(!HAS_CATEGORY){
