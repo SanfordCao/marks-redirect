@@ -1,14 +1,660 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<title>正在打开标记页…</title>
-<script>
-var TARGET="https://muse.ai/s/gan-xing-qu-biao-ji-xuxb6xkxexo51xmxuxo/nj6lY412sm8OthrVcQoWEuakwECbAyRbnksbh9a-fwI";
-var q=location.search; location.replace(TARGET+q+(q?('#'+q.slice(1)):''));
-</script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>感兴趣标记</title>
+<style>
+:root{
+--bg:#eef1f5; --panel:#ffffff; --card:#f6f8fa; --card-sel:#e8f1fd;
+--ink:#1c2530; --muted:#5b6b7c; --line:#d8e0e9;
+--blue:#0969da; --blue-dark:#0757b8; --blue-soft:#dbeafe;
+--star:#ffc400; --star-ink:#7a5b00; --danger:#b3261e;
+--shadow:0 1px 2px rgba(16,42,67,.06),0 8px 24px rgba(16,42,67,.06);
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#0d1117; --panel:#161b22; --card:#1c232d; --card-sel:#12283f;
+--ink:#e6edf3; --muted:#9aa9b8; --line:#2d3743;
+--blue:#2f81f7; --blue-dark:#1f6feb; --blue-soft:#16324f;
+--star:#ffc400; --star-ink:#ffd34d;
+--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0;background:var(--bg);color:var(--ink);
+font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+padding-bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue-soft);outline-offset:2px;border-radius:8px}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 8px}
+
+header{margin:4px 2px 16px}
+.date-line{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;font-weight:600}
+.date-line svg{flex:none}
+h1{font-size:26px;line-height:1.25;margin:6px 0 6px;letter-spacing:.01em}
+.cat-tabs{
+display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:14px;
+background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:4px;
+}
+.cat-tabs[hidden]{display:none}
+.cat-tab{
+min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);
+font-size:15.5px;font-weight:800;
+}
+.cat-tab[aria-selected="true"]{background:var(--blue);color:#fff}
+
+
+section.group{margin-top:22px}
+.group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 10px}
+.group-head h2{font-size:18px;margin:0}
+.group-head.hint{color:var(--muted);font-size:13px;margin-left:8px;font-weight:400}
+.select-all{
+flex:none;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;
+background:var(--panel);color:var(--blue);font-size:14px;font-weight:700;
+}
+.items{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:760px){.items{grid-template-columns:1fr 1fr}}
+
+.item{
+background:var(--card);border:1.5px solid var(--line);border-radius:14px;cursor:pointer;
+transition:border-color.15s,background.15s;-webkit-tap-highlight-color:transparent;
+}
+@media (hover:hover){.item:hover{border-color:var(--blue)}}
+.item.selected{border-color:var(--blue);background:var(--card-sel)}
+.pick{
+display:block;width:100%;text-align:left;background:none;border:0;
+padding:14px 14px 6px;cursor:pointer;min-height:56px;border-radius:14px 14px 0 0;
+}
+.sel-badge{
+display:none;margin-left:auto;align-items:center;gap:4px;flex:none;
+background:var(--blue);color:#fff;font-size:12px;font-weight:800;
+border-radius:999px;padding:2px 9px;white-space:nowrap;
+}
+.sel-badge .star{color:var(--star)}
+.item.selected .sel-badge{display:inline-flex}
+.item-main{display:block;min-width:0}
+.item-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.code{
+font-size:12px;font-weight:800;color:var(--blue);background:var(--blue-soft);
+border-radius:6px;padding:1px 7px;letter-spacing:.02em;white-space:nowrap;
+}
+.meta{color:var(--muted);font-size:13px}
+.item-title{display:block;font-size:16.5px;font-weight:700;line-height:1.4;margin-top:3px;overflow-wrap:anywhere}
+.item-desc{display:block;color:var(--muted);font-size:14px;margin-top:3px}
+.item-foot{padding:2px 14px 12px}
+.item-note{display:none;margin-top:10px;cursor:default}
+.item.selected .item-note{display:block}
+.item-note textarea{
+min-height:48px;background:var(--panel);padding:10px 12px;font-size:15.5px;border-radius:10px;
+}
+.src{
+display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:5px 12px;
+border:1px solid var(--line);border-radius:999px;background:var(--panel);
+color:var(--blue);font-size:13.5px;font-weight:700;text-decoration:none;
+}
+.src:active{background:var(--blue-soft)}
+
+/* Annotation */
+.note-box{
+margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:16px;
+padding:16px;box-shadow:var(--shadow);
+}
+.note-box label{display:block;font-size:17px;font-weight:800;margin-bottom:10px}
+textarea{
+width:100%;min-height:104px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;
+background:var(--card);padding:12px 14px;font-size:16px;line-height:1.55;
+}
+textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+textarea::placeholder{color:var(--muted)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips:empty{display:none}
+.chip{
+display:inline-flex;align-items:center;gap:6px;max-width:100%;
+background:var(--blue-soft);color:var(--ink);border-radius:999px;padding:4px 4px 4px 12px;
+font-size:13.5px;font-weight:600;
+}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip button{
+flex:none;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--muted);
+font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;
+}
+details.preview{margin-top:16px}
+details.preview summary{
+min-height:40px;display:flex;align-items:center;cursor:pointer;color:var(--blue);
+font-size:14.5px;font-weight:700;padding:6px 2px;list-style:none;
+}
+details.preview summary::-webkit-details-marker{display:none}
+details.preview summary::before{content:"▸";margin-right:7px;transition:transform.15s}
+details.preview[open] summary::before{transform:rotate(90deg)}
+details.preview pre{
+margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);
+border:1px solid var(--line);border-radius:12px;padding:14px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+
+/* Bottom action bar */
+.bar{
+position:fixed;left:0;right:0;bottom:0;z-index:30;
+background:color-mix(in srgb,var(--panel) 92%,transparent);
+-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+border-top:1px solid var(--line);
+padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+.bar-inner{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.bar-top{display:flex;align-items:center;gap:8px}
+.count{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;font-size:14px;color:var(--muted);line-height:1.3}
+.count b{flex:none;font-size:18px;color:var(--ink);white-space:nowrap}
+.count span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-actions{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:10px}
+.btn{
+min-height:52px;border-radius:13px;padding:10px 16px;font-size:15.5px;font-weight:800;
+display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;white-space:nowrap;
+}
+.btn-small{min-height:42px;padding:7px 14px;font-size:14.5px}
+.btn-ghost{border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn-ghost:disabled{opacity:.45;cursor:default}
+.btn-primary{grid-column:1/-1;border:0;background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(9,105,218,.28)}
+.btn-primary:active{background:var(--blue-dark)}
+.btn-primary[aria-disabled="true"]{background:var(--muted);box-shadow:none}
+@media (max-width:430px){
+.btn{padding:10px 8px;font-size:14.5px}
+.btn-small{padding:7px 12px}
+.count b{font-size:16px}
+}
+.toast{
+position:fixed;left:50%;bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+transform:translate(-50%,16px);z-index:40;max-width:min(92vw,460px);
+background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;
+font-size:14.5px;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity.2s,transform.2s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important}}
+</style>
 </head>
 <body>
-<p>正在打开标记页…</p>
+<div class="wrap">
+<header>
+<div class="date-line">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="var(--star)" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.45l-5.81 3.05L7.3 14.03 2.6 9.45l6.5-.95z"/></svg>
+<span id="dateLine">2026-12-19</span>
+</div>
+<h1 id="pageTitle">感兴趣标记</h1>
+<div class="cat-tabs" id="catTabs" role="tablist" aria-label="类别" hidden>
+<button class="cat-tab" id="tabAi" type="button" role="tab" aria-selected="true">AI 新闻</button>
+<button class="cat-tab" id="tabGithub" type="button" role="tab" aria-selected="false">GitHub 项目</button>
+</div>
+</header>
+
+<div id="panel"></div>
+
+<div class="note-box">
+<label for="note">统一批注（可选）</label>
+<textarea id="note"></textarea>
+<div class="chips" id="chips" aria-label="已选条目"></div>
+<details class="preview">
+<summary>查看将发送的内容</summary>
+<pre id="previewText"></pre>
+</details>
+</div>
+</div>
+
+<div class="bar">
+<div class="bar-inner">
+<div class="bar-top">
+<div class="count"><b id="countNum">已选 0 条</b></div>
+<button class="btn btn-ghost btn-small" id="clearBtn" type="button" disabled>清空</button>
+<button class="btn btn-ghost btn-small" id="copyBtn" type="button">复制内容</button>
+</div>
+<div class="bar-actions">
+<a class="btn btn-primary" id="mailtoBtn" href="#" target="_top" aria-disabled="true">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="var(--star)" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.45l-5.81 3.05L7.3 14.03 2.6 9.45l6.5-.95z"/></svg>
+发送标记
+</a>
+</div>
+</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var DATE = "2026-12-19";
+var TO = "sanford-helper@muse.ai";
+
+/* 与 2026-12-19 两封每日邮件一致的条目 */
+var GROUPS = [
+{ tab:"ai", name:"📌 今日要点", hint:"5 条", items:[
+{id:"ai-1", code:"要点1", title:"Google 发布 Gemini Helium，替代上线仅一个月的 Hydrogen",
+desc:"面向高频与多步骤任务，价格与 Hydrogen 相同，已在 Gemini 应用、API、AI Studio 与 Antigravity 上线，并成为 Gemini agent 的默认模型。",
+url:"https://9to5google.com/2026/12/18/gemini-helium/", src:"查看来源"},
+{id:"ai-2", code:"要点2", title:"OpenAI 推出 GPT-Live-1.2：ChatGPT 语音能边听边说边看",
+desc:"支持全双工实时视频与屏幕共享，已成为付费用户的默认语音模型并开放 API，让「看着做」的远程协助进入主流语音助手。",
+url:"https://techcrunch.com/2026/12/18/openai-adds-live-video-chat-to-chatgpt/", src:"查看来源"},
+{id:"ai-3", code:"要点3", title:"Mistral 发布开放权重 Mistral 5 Nano 与 Flash 预览版",
+desc:"与 NVIDIA 联合预训练，Nano 单张 Hopper GPU 可跑，两者均支持 1M 上下文，权重已上 Hugging Face。",
+url:"https://www.fonearena.com/blog/498997/mistral-5-nano-flash.html", src:"查看来源"},
+{id:"ai-4", code:"要点4", title:"Anthropic 公开 Claude Conjectures，并出资最高 1 亿美元请实验室验证",
+desc:"数百条 AI 筛出的生物学猜想公开成目录，外部实验室可申请资助做实验验证，是「AI 提假设、人类做实验」的大规模尝试。",
+url:"https://www.nature.com/articles/d41586-026-04156-y", src:"查看来源"},
+{id:"ai-5", code:"要点5", title:"OpenAI 公开 Intelligent UI：让 ChatGPT 为每个回答现做界面",
+desc:"模型生成可交互界面并原生渲染，回答正从纯文本走向「每个问题一个小工具」。",
+url:"https://openai.com/index/how-we-built-intelligent-ui/", src:"查看来源"}
+]},
+{ tab:"ai", name:"🛠️ 值得一试", hint:"3 条", items:[
+{id:"try-1", code:"试1", title:"Gemini Helium（AI Studio / Gemini API）",
+desc:"在 AI Studio 直接试新模型，适合高频与多步骤 agent 任务，可与 Antigravity 里的表现对比。",
+url:"https://9to5google.com/2026/12/18/gemini-helium/", src:"查看来源"},
+{id:"try-2", code:"试2", title:"Mistral 5 Nano 开放权重",
+desc:"单卡可跑的 MoE 模型，适合纳入自托管与模型对比清单，先在自有任务上复测。",
+url:"https://www.technology.org/2026/12/18/mistral-5-nano-flash-open-weight-preview-nvidia-nemotron/", src:"查看来源"},
+{id:"try-3", code:"试3", title:"ChatGPT 语音实时视频（GPT-Live-1.2）",
+desc:"在手机语音对话里打开视频或共享屏幕边看边聊，对手表语音遥控场景是很好的交互参考。",
+url:"https://techcrunch.com/2026/12/18/openai-adds-live-video-chat-to-chatgpt/", src:"查看来源"}
+]},
+{ tab:"github", name:"今日热门", hint:"按今日涨星排序", items:[
+{id:"gh-today-1", code:"今日1", title:"walidboulanouar/freefall", meta:"Python · ★ 31,108 · 今日 +6,097",
+desc:"语音+屏幕桌面 Agent：边说话边在屏幕上操作。", url:"https://github.com/walidboulanouar/freefall", src:"查看仓库"},
+{id:"gh-today-2", code:"今日2", title:"stablyai/orca", meta:"TypeScript · ★ 194,777 · 今日 +2,968",
+desc:"用自己的订阅并行跑一队编码 Agent，对比同一任务的不同尝试。", url:"https://github.com/stablyai/orca", src:"查看仓库"},
+{id:"gh-today-3", code:"今日3", title:"ccch1mneyyy/dsh-Go", meta:"Dart · ★ 63,882 · 今日 +2,234",
+desc:"安卓原生运行 DeepSeek Harness，无需 root 或 Termux。", url:"https://github.com/ccch1mneyyy/dsh-Go", src:"查看仓库"},
+{id:"gh-today-4", code:"今日4", title:"Ray-lea/Argus", meta:"Rust · ★ 26,325 · 今日 +1,537",
+desc:"现代 Windows 任务管理器，能回溯到变卡的那个时刻。", url:"https://github.com/Ray-lea/Argus", src:"查看仓库"},
+{id:"gh-today-5", code:"今日5", title:"saadkamal/opensky", meta:"JavaScript · ★ 5,758 · 今日 +1,457",
+desc:"语音驱动桌面 Agent，可用 ChatGPT 订阅或完全本地模型。", url:"https://github.com/saadkamal/opensky", src:"查看仓库"}
+]},
+{ tab:"github", name:"本周热门", hint:"按本周涨星排序", items:[
+{id:"gh-week-1", code:"本周1", title:"stablyai/orca", meta:"TypeScript · ★ 194,777 · 本周 +19,640",
+desc:"用自己的订阅并行跑一队编码 Agent，对比同一任务的不同尝试。", url:"https://github.com/stablyai/orca", src:"查看仓库"},
+{id:"gh-week-2", code:"本周2", title:"Ray-lea/Argus", meta:"Rust · ★ 26,325 · 本周 +11,560",
+desc:"现代 Windows 任务管理器，能回溯到变卡的那个时刻。", url:"https://github.com/Ray-lea/Argus", src:"查看仓库"},
+{id:"gh-week-3", code:"本周3", title:"heygen-com/hyperframes", meta:"TypeScript · ★ 109,852 · 本周 +11,441",
+desc:"HeyGen 开源的 HTML 转 MP4 框架，专为 Agent 生成视频而做。", url:"https://github.com/heygen-com/hyperframes", src:"查看仓库"},
+{id:"gh-week-4", code:"本周4", title:"BaaRai/ARTEX", meta:"Go · ★ 46,259 · 本周 +8,634",
+desc:"自托管的 AI 自主渗透测试系统，结论带证据。", url:"https://github.com/BaaRai/ARTEX", src:"查看仓库"},
+{id:"gh-week-5", code:"本周5", title:"BitterSecurity/Decepticon", meta:"Python · ★ 19,611 · 本周 +8,324",
+desc:"面向红队的自主攻击 Agent，跑完整攻击链而非只扫一遍。", url:"https://github.com/BitterSecurity/Decepticon", src:"查看仓库"}
+]},
+{ tab:"github", name:"本月热门", hint:"按本月涨星排序", items:[
+{id:"gh-month-1", code:"本月1", title:"bilibili/GPT-SoVITS", meta:"Python · ★ 64,670 · 本月涨星未核实",
+desc:"1 分钟语音数据即可训练的少样本语音克隆 TTS。", url:"https://github.com/bilibili/GPT-SoVITS", src:"查看仓库"},
+{id:"gh-month-2", code:"本月2", title:"stablyai/orca", meta:"TypeScript · ★ 194,777 · 本月 +44.6k",
+desc:"用自己的订阅并行跑一队编码 Agent，对比同一任务的不同尝试。", url:"https://github.com/stablyai/orca", src:"查看仓库"},
+{id:"gh-month-3", code:"本月3", title:"wrong-nebula/sculta", meta:"Rust · ★ 32,433 · 本月涨星未核实",
+desc:"给 AI Agent 用的 1.2MB 纯 Rust 3D 建模引擎。", url:"https://github.com/wrong-nebula/sculta", src:"查看仓库"},
+{id:"gh-month-4", code:"本月4", title:"ccch1mneyyy/dsh-Go", meta:"Dart · ★ 63,882 · 本月涨星未核实",
+desc:"安卓原生运行 DeepSeek Harness，无需 root 或 Termux。", url:"https://github.com/ccch1mneyyy/dsh-Go", src:"查看仓库"},
+{id:"gh-month-5", code:"本月5", title:"magnitudedev/magnitude", meta:"Rust · ★ 22,426 · 本月涨星未核实",
+desc:"把大模型铺到 GPU、内存与 SSD 上，普通电脑也能跑。", url:"https://github.com/magnitudedev/magnitude", src:"查看仓库"}
+]}
+];
+
+/* 每日邮件装入方式：当天条目编进链接的 ?data= 参数，页面只发布一次。
+   data 为 base64url 编码的 JSON：
+   {"cat":"ai"|"github","date":"YYYY-MM-DD",
+    "items":[{"id":"ai-1","group":"今日要点","title":"...","desc":"...","url":"https://..."}]}
+   条目可选带 code / meta / src，不带时按 id 与类别推导（ai-1→要点1、
+   gh-today-1→今日1，github 类别来源按钮为「查看仓库」）。
+   data 缺失或解析失败时回退到上面的内置条目与 ?tab= 逻辑。 */
+var DATA_CAT = null;
+/* 参数可能在 ?search 里，也可能被中转/外壳挪到 #hash 里，两处都读；
+   中转页的 referrer 里若还带着参数也一并尝试。 */
+function collectParams(){
+var merged = new URLSearchParams();
+function addFrom(str){
+if(!str) return;
+try{
+new URLSearchParams(str).forEach(function(v,k){
+if(!merged.has(k)) merged.set(k,v);
+});
+}catch(e){}
+}
+addFrom(location.search.replace(/^\?/,""));
+addFrom(location.hash.replace(/^#\/?\??/,""));
+try{
+if(document.referrer){
+var ref = new URL(document.referrer);
+addFrom(ref.search.replace(/^\?/,""));
+addFrom(ref.hash.replace(/^#\/?\??/,""));
+}
+}catch(e){}
+return merged;
+}
+var PARAMS = collectParams();
+function normalizeCat(v){
+if(typeof v !== "string") return null;
+v = v.trim().toLowerCase();
+if(v === "github" || v === "gh" || v.indexOf("github") === 0) return "github";
+if(v === "ai" || v === "news" || v.indexOf("ai") === 0) return "ai";
+return null;
+}
+function decodeDataParam(raw){
+if(!raw) return null;
+try{
+var b64 = raw.replace(/\s/g,"+").replace(/-/g,"+").replace(/_/g,"/");
+while(b64.length % 4) b64 += "=";
+var bin = atob(b64);
+var bytes = new Uint8Array(bin.length);
+for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+var text;
+if(typeof TextDecoder !== "undefined"){
+text = new TextDecoder("utf-8").decode(bytes);
+}else{
+text = decodeURIComponent(escape(bin));
+}
+return JSON.parse(text);
+}catch(e){ return null; }
+}
+function codeFromId(id){
+var m;
+if(m = id.match(/^ai-(\d+)$/)) return "要点" + m[1];
+if(m = id.match(/^try-(\d+)$/)) return "试" + m[1];
+if(m = id.match(/^gh-today-(\d+)$/)) return "今日" + m[1];
+if(m = id.match(/^gh-week-(\d+)$/)) return "本周" + m[1];
+if(m = id.match(/^gh-month-(\d+)$/)) return "本月" + m[1];
+return id;
+}
+function groupsFromData(data){
+if(!data || !Array.isArray(data.items) || !data.items.length) return null;
+/* 类别以条目 id 为准（gh- 开头是 GitHub，ai- / try- 开头是 AI 新闻）：
+   cat 字段写错或缺失时也不会把 GitHub 条目显示成 AI 新闻。 */
+var ghCount = 0, aiCount = 0;
+data.items.forEach(function(raw){
+if(!raw || typeof raw.id !== "string") return;
+if(/^gh-/.test(raw.id)) ghCount++;
+else if(/^(ai|try)-/.test(raw.id)) aiCount++;
+});
+var cat = ghCount > aiCount ? "github"
+  : aiCount > ghCount ? "ai"
+  : normalizeCat(data.cat);
+if(!cat) return null;
+data.cat = cat;
+if(typeof data.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) data.date = DATE;
+var groupNames = {"今日要点":"📌 今日要点","值得一试":"🛠️ 值得一试"};
+var groupHints = {"今日热门":"按今日涨星排序","本周热门":"按本周涨星排序","本月热门":"按本月涨星排序"};
+var order = [], byName = {}, seen = {};
+data.items.forEach(function(raw){
+if(!raw || typeof raw.id !== "string" || !raw.id) return;
+if(typeof raw.title !== "string" || !raw.title) return;
+if(typeof raw.url !== "string" || !/^https?:\/\//i.test(raw.url)) return;
+if(seen[raw.id]) return;
+seen[raw.id] = true;
+var groupName = (typeof raw.group === "string" && raw.group) ? raw.group : "条目";
+if(!byName[groupName]){
+byName[groupName] = {tab:data.cat, name:groupNames[groupName] || groupName, hint:"", items:[]};
+order.push(byName[groupName]);
+}
+var it = {
+id: raw.id,
+code: (typeof raw.code === "string" && raw.code) ? raw.code : codeFromId(raw.id),
+title: raw.title,
+desc: (typeof raw.desc === "string") ? raw.desc : "",
+url: raw.url,
+src: (typeof raw.src === "string" && raw.src) ? raw.src
+  : (data.cat === "github" ? "查看仓库" : "查看来源")
+};
+if(typeof raw.meta === "string" && raw.meta) it.meta = raw.meta;
+byName[groupName].items.push(it);
+});
+if(!order.length) return null;
+order.forEach(function(g){
+var plain = g.name.replace(/^[^\u4e00-\u9fffA-Za-z0-9]+/,"");
+g.hint = groupHints[plain] || (g.items.length + " 条");
+});
+return order;
+}
+var _parsedData = decodeDataParam(PARAMS.get("data"));
+var _dataGroups = groupsFromData(_parsedData);
+if(_dataGroups){
+GROUPS = _dataGroups;
+DATA_CAT = _parsedData.cat;
+DATE = _parsedData.date;
+document.getElementById("dateLine").textContent = DATE;
+}
+
+var ALL = [];
+GROUPS.forEach(function(g){ g.items.forEach(function(it){ it.tab=g.tab; it.group=g.name; ALL.push(it);});});
+var byId = {};
+ALL.forEach(function(it){ byId[it.id]=it;});
+var selected = {}; /* id -> true，仅本次打开有效 */
+
+/* 从哪封邮件点进来就只显示哪个类别：
+   带 data 时类别由条目决定；否则认 tab / cat / from 参数，
+   单卡预选 pick 的类别随该条目。
+   参数在跳转途中丢了（中转或外壳剥掉查询串）时不再静默默认
+   AI 新闻——那正是 GitHub 邮件打开成 AI 新闻的原因——改为
+   显示类别切换，两个类别都能到达。 */
+var _tabParam = normalizeCat(PARAMS.get("tab") || PARAMS.get("cat") ||
+  PARAMS.get("category") || PARAMS.get("from") || PARAMS.get("source"));
+var _pickIds = (PARAMS.get("pick") || "").split(",").map(function(x){return x.trim();}).filter(Boolean);
+var _pickCat = null;
+_pickIds.forEach(function(id){ if(!_pickCat && byId[id]) _pickCat = byId[id].tab; });
+var HAS_CATEGORY = !!(DATA_CAT || _tabParam || _pickCat);
+var CATEGORY = DATA_CAT || _tabParam || _pickCat || "ai";
+_pickIds.forEach(function(id){ if(byId[id] && byId[id].tab === CATEGORY) selected[id] = true; });
+var CAT_LABEL = CATEGORY === "github" ? "GitHub 项目" : "AI 新闻";
+
+function el(tag, cls, text){
+var n=document.createElement(tag);
+if(cls) n.className=cls;
+if(text!=null) n.textContent=text;
+return n;
+}
+
+function renderGroup(g, panel){
+var sec=el("section","group");
+var head=el("div","group-head");
+var h=el("h2",null,g.name);
+h.appendChild(el("span","hint","· "+g.hint));
+var btn=el("button","select-all","全选本组");
+btn.type="button";
+btn.setAttribute("aria-label","全选"+g.name);
+btn.addEventListener("click",function(){
+var allOn=g.items.every(function(it){return selected[it.id];});
+g.items.forEach(function(it){ if(allOn) delete selected[it.id]; else selected[it.id]=true;});
+sync();
+});
+g._btn=btn;
+head.appendChild(h); head.appendChild(btn);
+sec.appendChild(head);
+
+var box=el("div","items");
+g.items.forEach(function(it){
+var card=el("div","item"); card.id="card-"+it.id;
+var pick=el("button","pick");
+pick.type="button";
+pick.setAttribute("aria-pressed","false");
+pick.setAttribute("aria-label","选中 "+it.code+" "+it.title);
+it._pick=pick; it._card=card;
+var main=el("span","item-main");
+var top=el("span","item-top");
+top.appendChild(el("span","code",it.code));
+if(it.meta) top.appendChild(el("span","meta",it.meta));
+var badge=el("span","sel-badge");
+badge.appendChild(el("span","star","★"));
+badge.appendChild(document.createTextNode("已选"));
+top.appendChild(badge);
+main.appendChild(top);
+main.appendChild(el("span","item-title",it.title));
+main.appendChild(el("span","item-desc",it.desc));
+pick.appendChild(main);
+card.appendChild(pick);
+var foot=el("div","item-foot");
+var a=el("a","src","🔗 "+it.src);
+a.href=it.url; a.target="_blank"; a.rel="noopener";
+foot.appendChild(a);
+/* 选中后在条目下方出现的批注输入框 */
+var noteWrap=el("div","item-note");
+var noteInput=document.createElement("textarea");
+noteInput.rows=2;
+if(it._noteText) noteInput.value=it._noteText;
+noteInput.setAttribute("aria-label","给 "+it.code+" "+it.title+" 写批注（可选）");
+noteInput.addEventListener("input",sync);
+it._note=noteInput;
+noteWrap.appendChild(noteInput);
+foot.appendChild(noteWrap);
+card.appendChild(foot);
+/* 单击整卡切换选中；点来源链接或批注输入框时不切换 */
+card.addEventListener("click",function(e){
+if(e.target.closest("a,textarea,input")) return;
+if(selected[it.id]) delete selected[it.id]; else selected[it.id]=true;
+sync();
+});
+box.appendChild(card);
+});
+sec.appendChild(box);
+panel.appendChild(sec);
+}
+
+function renderCategory(cat){
+/* 切换类别前留住已写的逐条批注 */
+ALL.forEach(function(it){ if(it._note) it._noteText = it._note.value; });
+CATEGORY = cat;
+CAT_LABEL = cat === "github" ? "GitHub 项目" : "AI 新闻";
+document.getElementById("pageTitle").textContent = CAT_LABEL;
+document.title = "感兴趣标记 · " + CAT_LABEL;
+document.getElementById("tabAi").setAttribute("aria-selected", cat === "ai" ? "true" : "false");
+document.getElementById("tabGithub").setAttribute("aria-selected", cat === "github" ? "true" : "false");
+var panel = document.getElementById("panel");
+panel.innerHTML = "";
+GROUPS.filter(function(g){return g.tab === cat;}).forEach(function(g){
+renderGroup(g, panel);
+});
+sync();
+}
+if(!HAS_CATEGORY){
+document.getElementById("catTabs").hidden = false;
+document.getElementById("tabAi").addEventListener("click",function(){ renderCategory("ai"); });
+document.getElementById("tabGithub").addEventListener("click",function(){ renderCategory("github"); });
+}
+renderCategory(CATEGORY);
+
+
+/* 邮件内容 */
+function chosen(){ return ALL.filter(function(it){return selected[it.id];});}
+function buildMail(){
+var list=chosen();
+var note=document.getElementById("note").value.trim();
+var hasAI=list.some(function(it){return it.tab==="ai";});
+var hasGH=list.some(function(it){return it.tab==="github";});
+var kind=hasAI&&hasGH? "AI新闻+GitHub": hasGH? "GitHub": "AI新闻";
+var subject="感兴趣标记 · "+kind+" · "+DATE;
+var lines=["感兴趣标记 · "+DATE,""];
+function pushItem(it){
+lines.push("☑ "+it.code+" "+it.title);
+lines.push("  "+it.url);
+var itemNote=it._note? it._note.value.trim():"";
+if(itemNote) lines.push("  批注："+itemNote.replace(/\n/g,"\n    "));
+}
+if(hasAI){
+lines.push("【AI 新闻】");
+list.filter(function(it){return it.tab==="ai";}).forEach(pushItem);
+lines.push("");
+}
+if(hasGH){
+lines.push("【GitHub 热门】");
+list.filter(function(it){return it.tab==="github";}).forEach(pushItem);
+lines.push("");
+}
+lines.push("统一批注："+(note||"（无）"));
+lines.push("");
+lines.push("（从感兴趣标记页面发送）");
+return {subject:subject, body:lines.join("\n")};
+}
+
+var toastTimer=null;
+function toast(msg){
+var t=document.getElementById("toast");
+t.textContent=msg; t.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer=setTimeout(function(){t.classList.remove("show");},3200);
+}
+
+function sync(){
+ALL.forEach(function(it){
+if(!it._pick) return; /* 另一类别的条目不渲染 */
+var on=!!selected[it.id];
+it._pick.setAttribute("aria-pressed",on? "true":"false");
+it._pick.setAttribute("aria-label",(on? "取消选中 ":"选中 ")+it.code+" "+it.title);
+it._card.classList.toggle("selected",on);
+});
+GROUPS.forEach(function(g){
+if(!g._btn) return;
+var allOn=g.items.every(function(it){return selected[it.id];});
+g._btn.textContent=allOn? "取消本组": "全选本组";
+});
+var list=chosen();
+document.getElementById("countNum").textContent="已选 "+list.length+" 条";
+document.getElementById("clearBtn").disabled=list.length===0;
+
+var chips=document.getElementById("chips");
+chips.innerHTML="";
+list.forEach(function(it){
+var chip=el("span","chip");
+chip.appendChild(el("span",null,it.code+" "+it.title));
+var x=el("button",null,"×");
+x.type="button";
+x.setAttribute("aria-label","移除 "+it.code+" "+it.title);
+x.addEventListener("click",function(){ delete selected[it.id]; sync();});
+chip.appendChild(x);
+chips.appendChild(chip);
+});
+
+var mail=buildMail();
+document.getElementById("previewText").textContent=
+"收件人："+TO+"\n主题："+mail.subject+"\n\n"+mail.body;
+var mailtoBtn=document.getElementById("mailtoBtn");
+if(list.length){
+/* 「发送标记」是用户直接点按的 <a> 链接，走 mailto: 交给系统默认
+   邮件 App（target="_top" 冲出内嵌框架，她已实测可打开 Gmail 写信页）。
+   Gmail 网页版在她的手机上会跳到 accounts.google.com.mx 后断连，
+   googlegmail 链接在 Safari 里也拉不起来，两个备用按钮已按她要求去掉。 */
+mailtoBtn.href="mailto:"+TO+"?subject="+encodeURIComponent(mail.subject)+"&body="+encodeURIComponent(mail.body);
+mailtoBtn.setAttribute("aria-disabled","false");
+}else{
+mailtoBtn.href="#";
+mailtoBtn.setAttribute("aria-disabled","true");
+}
+}
+
+document.getElementById("note").addEventListener("input",sync);
+document.getElementById("clearBtn").addEventListener("click",function(){
+selected={}; sync(); toast("已清空");
+});
+/* 只拦「还没选条目」的点按；选好后不做任何 JS 跳转或延迟，
+   直接由 <a> 的 href 打开邮件 App。 */
+function guardSend(e){
+if(!chosen().length){
+e.preventDefault();
+toast("还没选条目");
+window.scrollTo({top:0,behavior:"smooth"});
+}
+}
+document.getElementById("mailtoBtn").addEventListener("click",guardSend);
+document.getElementById("copyBtn").addEventListener("click",function(){
+if(!chosen().length){ toast("还没选条目"); return;}
+var mail=buildMail();
+var text="主题："+mail.subject+"\n\n"+mail.body;
+function done(){ toast("已复制");}
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done,function(){fallback();});
+}else fallback();
+function fallback(){
+var ta=document.createElement("textarea");
+ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+document.body.appendChild(ta); ta.select();
+try{ document.execCommand("copy"); done();}
+catch(err){ toast("复制没成功");}
+document.body.removeChild(ta);
+}
+});
+
+sync();
+</script>
 </body>
 </html>
