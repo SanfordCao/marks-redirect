@@ -330,6 +330,7 @@ function normalizeCat(v){
 if(typeof v !== "string") return null;
 v = v.trim().toLowerCase();
 if(v === "github" || v === "gh" || v.indexOf("github") === 0) return "github";
+if(v === "jailbreak" || v === "jb" || v.indexOf("jailbreak") === 0) return "jailbreak";
 if(v === "ai" || v === "news" || v.indexOf("ai") === 0) return "ai";
 return null;
 }
@@ -357,25 +358,30 @@ if(m = id.match(/^try-(\d+)$/)) return "试" + m[1];
 if(m = id.match(/^gh-today-(\d+)$/)) return "今日" + m[1];
 if(m = id.match(/^gh-week-(\d+)$/)) return "本周" + m[1];
 if(m = id.match(/^gh-month-(\d+)$/)) return "本月" + m[1];
+if(m = id.match(/^jb-new-(\d+)$/)) return "新" + m[1];
+if(m = id.match(/^jb-grow-(\d+)$/)) return "涨" + m[1];
+if(m = id.match(/^jb-(\d+)$/)) return "破甲" + m[1];
 return id;
 }
 function groupsFromData(data){
 if(!data || !Array.isArray(data.items) || !data.items.length) return null;
 /* 类别以条目 id 为准（gh- 开头是 GitHub，ai- / try- 开头是 AI 新闻）：
    cat 字段写错或缺失时也不会把 GitHub 条目显示成 AI 新闻。 */
-var ghCount = 0, aiCount = 0;
+var ghCount = 0, aiCount = 0, jbCount = 0;
 data.items.forEach(function(raw){
 if(!raw || typeof raw.id !== "string") return;
 if(/^gh-/.test(raw.id)) ghCount++;
+else if(/^jb-/.test(raw.id)) jbCount++;
 else if(/^(ai|try)-/.test(raw.id)) aiCount++;
 });
-var cat = ghCount > aiCount ? "github"
+var cat = jbCount > 0 ? "jailbreak"
+  : ghCount > aiCount ? "github"
   : aiCount > ghCount ? "ai"
   : normalizeCat(data.cat);
 if(!cat) return null;
 data.cat = cat;
 if(typeof data.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) data.date = DATE;
-var groupNames = {"今日要点":"📌 今日要点","值得一试":"🛠️ 值得一试"};
+var groupNames = {"今日要点":"📌 今日要点","值得一试":"🛠️ 值得一试","新项目":"🆕 新项目","增长较快":"📈 增长较快"};
 var groupHints = {"今日热门":"按今日涨星排序","本周热门":"按本周涨星排序","本月热门":"按本月涨星排序"};
 var order = [], byName = {}, seen = {};
 data.items.forEach(function(raw){
@@ -396,7 +402,7 @@ title: raw.title,
 desc: (typeof raw.desc === "string") ? raw.desc : "",
 url: raw.url,
 src: (typeof raw.src === "string" && raw.src) ? raw.src
-  : (data.cat === "github" ? "查看仓库" : "查看来源")
+  : (data.cat === "ai" ? "查看来源" : "查看仓库")
 };
 if(typeof raw.meta === "string" && raw.meta) it.meta = raw.meta;
 byName[groupName].items.push(it);
@@ -437,7 +443,7 @@ _pickIds.forEach(function(id){ if(!_pickCat && byId[id]) _pickCat = byId[id].tab
 var HAS_CATEGORY = !!(DATA_CAT || _tabParam || _pickCat);
 var CATEGORY = DATA_CAT || _tabParam || _pickCat || "ai";
 _pickIds.forEach(function(id){ if(byId[id] && byId[id].tab === CATEGORY) selected[id] = true; });
-var CAT_LABEL = CATEGORY === "github" ? "GitHub 项目" : "AI 新闻";
+var CAT_LABEL = CATEGORY === "github" ? "GitHub 项目" : CATEGORY === "jailbreak" ? "大模型破解项目" : "AI 新闻";
 
 function el(tag, cls, text){
 var n=document.createElement(tag);
@@ -515,7 +521,7 @@ function renderCategory(cat){
 /* 切换类别前留住已写的逐条批注 */
 ALL.forEach(function(it){ if(it._note) it._noteText = it._note.value; });
 CATEGORY = cat;
-CAT_LABEL = cat === "github" ? "GitHub 项目" : "AI 新闻";
+CAT_LABEL = cat === "github" ? "GitHub 项目" : cat === "jailbreak" ? "大模型破解项目" : "AI 新闻";
 document.getElementById("pageTitle").textContent = CAT_LABEL;
 document.title = "感兴趣标记 · " + CAT_LABEL;
 document.getElementById("tabAi").setAttribute("aria-selected", cat === "ai" ? "true" : "false");
@@ -542,7 +548,8 @@ var list=chosen();
 var note=document.getElementById("note").value.trim();
 var hasAI=list.some(function(it){return it.tab==="ai";});
 var hasGH=list.some(function(it){return it.tab==="github";});
-var kind=hasAI&&hasGH? "AI新闻+GitHub": hasGH? "GitHub": "AI新闻";
+var hasJB=list.some(function(it){return it.tab==="jailbreak";});
+var kind=hasJB? "破甲": hasAI&&hasGH? "AI新闻+GitHub": hasGH? "GitHub": "AI新闻";
 var subject="感兴趣标记 · "+kind+" · "+DATE;
 var lines=["感兴趣标记 · "+DATE,""];
 function pushItem(it){
@@ -559,6 +566,11 @@ lines.push("");
 if(hasGH){
 lines.push("【GitHub 热门】");
 list.filter(function(it){return it.tab==="github";}).forEach(pushItem);
+lines.push("");
+}
+if(hasJB){
+lines.push("【大模型破解项目】");
+list.filter(function(it){return it.tab==="jailbreak";}).forEach(pushItem);
 lines.push("");
 }
 lines.push("统一批注："+(note||"（无）"));
