@@ -418,10 +418,12 @@ return order;
 }
 var _parsedData = decodeDataParam(PARAMS.get("data"));
 var _dataGroups = groupsFromData(_parsedData);
+var DATA_TAB = null;
 if(_dataGroups){
 GROUPS = _dataGroups;
 DATA_CAT = _parsedData.cat;
 DATE = _parsedData.date;
+if(typeof _parsedData.tab === "string" && _parsedData.tab) DATA_TAB = _parsedData.tab;
 document.getElementById("dateLine").textContent = DATE;
 }
 
@@ -536,7 +538,11 @@ panel.innerHTML = "";
 var groups = GROUPS.filter(function(g){return g.tab === cat;});
 var tabsBox = document.getElementById("groupTabs");
 if(cat === "jailbreak" && groups.length > 1){
-if(!CURRENT_GROUP || !groups.some(function(g){return g.name === CURRENT_GROUP;})) CURRENT_GROUP = groups[0].name;
+if(!CURRENT_GROUP || !groups.some(function(g){return g.name === CURRENT_GROUP;})){
+/* 链接带 tab 时按 tab 打开（如从历史/基线邮件点进来默认历史 tab），否则第一个分组 */
+var _tabHit = DATA_TAB ? groups.filter(function(g){return g.name.indexOf(DATA_TAB) !== -1 || DATA_TAB.indexOf(g.name.replace(/^[^\u4e00-\u9fffA-Za-z0-9]+/,"")) !== -1;})[0] : null;
+CURRENT_GROUP = _tabHit ? _tabHit.name : groups[0].name;
+}
 tabsBox.hidden = false;
 tabsBox.innerHTML = "";
 groups.forEach(function(g){
